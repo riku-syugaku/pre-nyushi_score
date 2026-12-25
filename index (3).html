@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>プレ入試 正誤入力</title>
+<style>
+:root{color-scheme:light}
+body{font-family:-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;margin:0;padding:16px 16px 120px;background:#f7f7f9;color:#222}
+h1{font-size:20px} h2{font-size:17px;margin:24px 0 8px}
+select,input[type=text]{font-size:17px;padding:10px;width:100%;box-sizing:border-box;margin:4px 0 12px;border:1px solid #bbb;border-radius:8px;background:#fff;color:#222;-webkit-text-fill-color:#222}
+input[type=text]::placeholder{color:#888;-webkit-text-fill-color:#888}
+label{font-weight:bold}
+.q{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #ddd;border-radius:10px;padding:10px;margin:8px 0}
+.q .lab{flex:1;font-size:16px}
+.q button{font-size:20px;width:56px;height:52px;border-radius:10px;border:2px solid #bbb;background:#fff;color:#222}
+.q button.on1{background:#2e7d32;color:#fff;border-color:#2e7d32}
+.q button.on2{background:#c62828;color:#fff;border-color:#c62828}
+.q button.on3{background:#ef8f00;color:#fff;border-color:#ef8f00}
+.part{width:70px;font-size:17px;padding:8px;border:1px solid #bbb;border-radius:8px;background:#fff;color:#222;-webkit-text-fill-color:#222}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #ccc;padding:10px 16px;box-sizing:border-box}
+#score{font-size:15px;margin-bottom:8px}
+#submit{width:100%;font-size:19px;padding:14px;border:none;border-radius:10px;background:#1565c0;color:#fff}
+#submit:disabled{background:#999}
+.big{width:100%;font-size:18px;padding:14px;border:none;border-radius:10px;background:#1565c0;color:#fff;margin:8px 0}
+.sub{background:#fff;color:#1565c0;border:2px solid #1565c0}
+.card{background:#fff;border:1px solid #ddd;border-radius:10px;padding:12px;margin:8px 0}
+code{word-break:break-all;font-size:13px}
+table{border-collapse:collapse;width:100%;background:#fff}
+td,th{border:1px solid #ddd;padding:6px;text-align:center}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<h1>プレ入試 正誤入力</h1>
+<div id="setup">
+<label>教科</label>
+<select id="subject"><option>数学</option><option>理科</option><option>国語</option></select>
+<label>回</label>
+<select id="round"><option value="1">第1回</option><option value="2">第2回</option><option value="3">第3回</option><option value="4">第4回</option><option value="5">第5回</option><option value="6">第6回</option></select>
+<label>名前</label>
+<input type="text" id="name" placeholder="名前を入力">
+<button class="big" id="start">入力をはじめる</button>
+</div>
+<div id="main" class="hidden">
+<div id="qs"></div>
+<div id="bar"><div id="score"></div><button id="submit">送信</button></div>
+</div>
+<div id="done" class="hidden"></div>
+<script>
+const DATA={"数学": {"1": [["問1", [["ア", 3], ["イ", 3], ["ウ", 3], ["エ", 3], ["オ", 3]]], ["問2", [["ア", 4], ["イ", 4], ["ウ", 4], ["エ", 4], ["オ", 4]]], ["問3", [["(ア)(i)a", 2], ["(ア)(i)b", 2], ["(ア)(i)c", 2], ["(ア)(ii)", 4], ["(イ)(i)A", 2], ["(イ)(i)B", 2], ["(イ)(ii)", 2], ["(ウ)", 5], ["(エ)", 4]]], ["問4", [["ア", 4], ["イ", 5], ["ウ", 6]]], ["問5", [["ア", 5], ["イ", 5]]], ["問6", [["ア", 4], ["イ", 5], ["ウ", 6]]]], "2": [["問1", [["ア", 3], ["イ", 3], ["ウ", 3], ["エ", 3], ["オ", 3]]], ["問2", [["ア", 4], ["イ", 4], ["ウ", 4], ["エ", 4], ["オ", 4]]], ["問3", [["(ア)(i)a", 2], ["(ア)(i)b", 2], ["(ア)(i)c", 2], ["(ア)(ii)", 4], ["(イ)(i)", 3], ["(イ)(ii)", 3], ["(ウ)", 5], ["(エ)", 4]]], ["問4", [["ア", 4], ["イ", 5], ["ウ", 6]]], ["問5", [["ア", 5], ["イ", 5]]], ["問6", [["ア", 4], ["イ", 5], ["ウ", 6]]]], "3": [["問1", [["ア", 3], ["イ", 3], ["ウ", 3], ["エ", 3], ["オ", 3]]], ["問2", [["ア", 4], ["イ", 4], ["ウ", 4], ["エ", 4], ["オ", 4]]], ["問3", [["(ア)(i)a", 3], ["(ア)(i)b", 3], ["(ア)(ii)", 4], ["(イ)", 5], ["(ウ)", 5], ["(エ)", 5]]], ["問4", [["ア", 4], ["イ", 5], ["ウ", 6]]], ["問5", [["ア", 5], ["イ", 5]]], ["問6", [["ア", 4], ["イ", 5], ["ウ", 6]]]], "4": [["問1", [["ア", 3], ["イ", 3], ["ウ", 3], ["エ", 3], ["オ", 3]]], ["問2", [["ア", 4], ["イ", 4], ["ウ", 4], ["エ", 4], ["オ", 4], ["カ", 4]]], ["問3", [["(ア)(i)a", 2], ["(ア)(i)b", 2], ["(ア)(ii)", 4], ["(イ)(i)", 3], ["(イ)(ii)", 3], ["(ウ)", 5], ["(エ)", 5]]], ["問4", [["ア", 4], ["イ", 5], ["ウ", 6]]], ["問5", [["ア", 5], ["イ", 5]]], ["問6", [["ア", 6], ["イ", 6]]]], "5": [["問1", [["ア", 3], ["イ", 3], ["ウ", 3], ["エ", 3], ["オ", 3]]], ["問2", [["ア", 4], ["イ", 4], ["ウ", 4], ["エ", 4], ["オ", 4], ["カ", 4]]], ["問3", [["(ア)(i)a", 2], ["(ア)(i)b", 2], ["(ア)(ii)", 5], ["(イ)", 5], ["(ウ)", 5], ["(エ)", 5]]], ["問4", [["ア", 4], ["イ", 5], ["ウ", 6]]], ["問5", [["ア", 5], ["イ", 5]]], ["問6", [["ア", 6], ["イ", 6]]]], "6": [["問1", [["ア", 3], ["イ", 3], ["ウ", 3], ["エ", 3], ["オ", 3]]], ["問2", [["ア", 4], ["イ", 4], ["ウ", 4], ["エ", 4], ["オ", 4], ["カ", 4]]], ["問3", [["(ア)(i)a", 2], ["(ア)(i)b", 2], ["(ア)(ii)", 5], ["(イ)", 5], ["(ウ)", 5], ["(エ)", 5]]], ["問4", [["ア", 4], ["イ", 5], ["ウ", 6]]], ["問5", [["ア", 5], ["イ", 5]]], ["問6", [["ア", 6], ["イ", 6]]]]}, "理科": {"1": [["問1", [["ア", 3], ["イ", 3], ["ウ", 3]]], ["問2", [["ア", 3], ["イ", 3], ["ウ", 3]]], ["問3", [["ア", 3], ["イ", 3], ["ウ", 3]]], ["問4", [["ア", 3], ["イ", 3], ["ウ", 3]]], ["問5", [["ア", 4], ["イ", 4], ["ウ", 4], ["(エ)i", 2], ["(エ)ii", 2]]], ["問6", [["ア", 4], ["イ", 4], ["ウ", 4], ["(エ)X", 2], ["(エ)Y", 2]]], ["問7", [["ア", 4], ["イ", 4], ["ウ", 4], ["(エ)あ", 2], ["(エ)い", 2]]], ["問8", [["ア", 4], ["イ", 4], ["(ウ)i", 2], ["(ウ)ii", 2], ["(エ)i", 2], ["(エ)ii", 2]]]], "2": [["問1", [["ア", 3], ["イ", 3], ["ウ", 3]]], ["問2", [["ア", 3], ["イ", 3], ["ウ", 3]]], ["問3", [["ア", 3], ["イ", 3], ["ウ", 3]]], ["問4", [["ア", 3], ["イ", 3], ["ウ", 3]]], ["問5", [["ア", 4], ["(イ)あ", 2], ["(イ)い", 2], ["ウ", 4], ["(エ)X", 2], ["(エ)Y", 2]]], ["問6", [["ア", 4], ["イ", 4], ["ウ", 4], ["(エ)え", 2], ["(エ)お", 2]]], ["問7", [["ア", 4], ["イ", 4], ["ウ", 4], ["エ", 4]]], ["問8", [["ア", 4], ["イ", 4], ["ウ", 4], ["(エ)え", 2], ["(エ)お", 2]]]], "3": [["問1", [["ア", 3], ["イ", 3], ["ウ", 3]]], ["問2", [["ア", 3], ["イ", 3], ["(ウ)i", 1], ["(ウ)ii", 2]]], ["問3", [["ア", 3], ["イ", 3], ["ウ", 3]]], ["問4", [["ア", 3], ["イ", 3], ["ウ", 3]]], ["問5", [["ア", 4], ["イ", 4], ["ウ", 4], ["(エ)i", 2], ["(エ)ii", 2]]], ["問6", [["ア", 4], ["イ", 4], ["(ウ)i", 2], ["(ウ)ii", 2], ["エ", 4]]], ["問7", [["ア", 4], ["イ", 4], ["ウ", 4], ["(エ)あ", 2], ["(エ)い", 2]]], ["問8", [["ア", 4], ["イ", 4], ["ウ", 4], ["(エ)え", 2], ["(エ)お", 2]]]], "4": [["問1", [["ア", 3], ["イ", 3], ["ウ", 3]]], ["問2", [["ア", 3], ["イ", 3], ["ウ", 3]]], ["問3", [["ア", 3], ["イ", 3], ["ウ", 3]]], ["問4", [["ア", 3], ["イ", 3], ["ウ", 3]]], ["問5", [["ア", 4], ["イ", 4], ["ウ", 4], ["(エ)i", 2], ["(エ)ii", 2]]], ["問6", [["ア", 4], ["イ", 4], ["ウ", 4], ["(エ)え", 2], ["(エ)お", 2]]], ["問7", [["ア", 4], ["イ", 4], ["ウ", 4], ["(エ)i", 2], ["(エ)ii", 2]]], ["問8", [["ア", 4], ["イ", 4], ["ウ", 4], ["(エ)i", 2], ["(エ)ii", 2]]]], "5": [["問1", [["ア", 3], ["イ", 3], ["ウ", 3]]], ["問2", [["ア", 3], ["イ", 3], ["ウ", 3]]], ["問3", [["ア", 3], ["イ", 3], ["ウ", 3]]], ["問4", [["ア", 3], ["イ", 3], ["ウ", 3]]], ["問5", [["ア", 4], ["(イ)WX", 2], ["(イ)Y", 2], ["ウ", 4], ["エ", 4]]], ["問6", [["ア", 4], ["イ", 4], ["ウ", 4], ["(エ)i", 2], ["(エ)ii", 2]]], ["問7", [["ア", 4], ["イ", 4], ["ウ", 4], ["(エ)X", 2], ["(エ)Y", 2]]], ["問8", [["ア", 4], ["イ", 4], ["(ウ)i", 2], ["(ウ)ii", 2], ["エ", 4]]]], "6": [["問1", [["ア", 3], ["(イ)i", 2], ["(イ)ii", 1], ["ウ", 3]]], ["問2", [["ア", 3], ["イ", 3], ["ウ", 3]]], ["問3", [["ア", 3], ["イ", 3], ["ウ", 3]]], ["問4", [["ア", 3], ["イ", 3], ["ウ", 3]]], ["問5", [["ア", 4], ["イ", 4], ["ウ", 4], ["(エ)う", 2], ["(エ)え", 2]]], ["問6", [["ア", 4], ["イ", 4], ["ウ", 4], ["(エ)i", 2], ["(エ)ii", 2]]], ["問7", [["ア", 4], ["イ", 4], ["ウ", 4], ["(エ)う", 2], ["(エ)え", 2]]], ["問8", [["ア", 4], ["イ", 4], ["ウ", 4], ["(エ)i", 2], ["(エ)ii", 2]]]]}, "国語": {"1": [["問1", [["(ア)a", 2], ["(ア)b", 2], ["(ア)c", 2], ["(ア)d", 2], ["(イ)a", 2], ["(イ)b", 2], ["(イ)c", 2], ["(イ)d", 2], ["(ウ)", 4]]], ["問2", [["ア", 4], ["イ", 4], ["ウ", 4], ["エ", 4], ["オ", 4], ["カ", 4]]], ["問3", [["ア", 2], ["イ", 2], ["ウ", 2], ["エ", 4], ["オ", 4], ["カ", 4], ["キ", 4], ["ク", 4], ["ケ", 4]]], ["問4", [["ア", 4], ["イ", 4], ["ウ", 4], ["エ", 4]]], ["問5", [["ア", 4], ["イ", 6]]]], "2": [["問1", [["(ア)a", 2], ["(ア)b", 2], ["(ア)c", 2], ["(ア)d", 2], ["(イ)a", 2], ["(イ)b", 2], ["(イ)c", 2], ["(イ)d", 2], ["(ウ)", 4]]], ["問2", [["ア", 4], ["イ", 4], ["ウ", 4], ["エ", 4], ["オ", 4], ["カ", 4]]], ["問3", [["ア", 2], ["イ", 2], ["ウ", 2], ["エ", 4], ["オ", 4], ["カ", 4], ["キ", 4], ["ク", 4], ["ケ", 4]]], ["問4", [["ア", 4], ["イ", 4], ["ウ", 4], ["エ", 4]]], ["問5", [["ア", 4], ["イ", 6]]]], "3": [["問1", [["(ア)a", 2], ["(ア)b", 2], ["(ア)c", 2], ["(ア)d", 2], ["(イ)a", 2], ["(イ)b", 2], ["(イ)c", 2], ["(イ)d", 2], ["(ウ)", 4]]], ["問2", [["ア", 4], ["イ", 4], ["ウ", 4], ["エ", 4], ["オ", 4], ["カ", 4]]], ["問3", [["ア", 2], ["イ", 2], ["ウ", 2], ["エ", 4], ["オ", 4], ["カ", 4], ["キ", 4], ["ク", 4], ["ケ", 4]]], ["問4", [["ア", 4], ["イ", 4], ["ウ", 4], ["エ", 4]]], ["問5", [["ア", 4], ["イ", 6]]]], "4": [["問1", [["(ア)a", 2], ["(ア)b", 2], ["(ア)c", 2], ["(ア)d", 2], ["(イ)a", 2], ["(イ)b", 2], ["(イ)c", 2], ["(イ)d", 2], ["(ウ)", 4]]], ["問2", [["ア", 4], ["イ", 4], ["ウ", 4], ["エ", 4], ["オ", 4], ["カ", 4]]], ["問3", [["ア", 2], ["イ", 2], ["ウ", 2], ["エ", 4], ["オ", 4], ["カ", 4], ["キ", 4], ["ク", 4], ["ケ", 4]]], ["問4", [["ア", 4], ["イ", 4], ["ウ", 4], ["エ", 4]]], ["問5", [["ア", 4], ["イ", 6]]]], "5": [["問1", [["(ア)a", 2], ["(ア)b", 2], ["(ア)c", 2], ["(ア)d", 2], ["(イ)a", 2], ["(イ)b", 2], ["(イ)c", 2], ["(イ)d", 2], ["(ウ)", 4]]], ["問2", [["ア", 4], ["イ", 4], ["ウ", 4], ["エ", 4], ["オ", 4], ["カ", 4]]], ["問3", [["ア", 2], ["イ", 2], ["ウ", 2], ["エ", 4], ["オ", 4], ["カ", 4], ["キ", 4], ["ク", 4], ["ケ", 4]]], ["問4", [["ア", 4], ["イ", 4], ["ウ", 4], ["エ", 4]]], ["問5", [["ア", 4], ["イ", 6]]]], "6": [["問1", [["(ア)a", 2], ["(ア)b", 2], ["(ア)c", 2], ["(ア)d", 2], ["(イ)a", 2], ["(イ)b", 2], ["(イ)c", 2], ["(イ)d", 2], ["(ウ)", 4]]], ["問2", [["ア", 4], ["イ", 4], ["ウ", 4], ["エ", 4], ["オ", 4], ["カ", 4]]], ["問3", [["ア", 2], ["イ", 2], ["ウ", 2], ["エ", 4], ["オ", 4], ["カ", 4], ["キ", 4], ["ク", 4], ["ケ", 4]]], ["問4", [["ア", 4], ["イ", 4], ["ウ", 4], ["エ", 4]]], ["問5", [["ア", 4], ["イ", 6]]]]}};
+const FORM_URL="https://docs.google.com/forms/d/e/1FAIpQLSfaOAepy9rshGE-mmDBNPygnvJYpQ23yXjcu5ZQMEwlKYSQ2Q/formResponse";
+const ENTRY="entry.2032617252";
+let secs=[],ans=[],parts=[];
+const $=id=>document.getElementById(id);
+$("name").value=localStorage.getItem("seigo-name")||"";
+$("start").onclick=()=>{
+ const name=$("name").value.trim();
+ if(!name){alert("名前を入力してください");return;}
+ localStorage.setItem("seigo-name",name);
+ secs=DATA[$("subject").value][$("round").value];
+ ans=[];parts=[];
+ const box=$("qs");box.innerHTML="";
+ let idx=0;
+ secs.forEach(([sname,items])=>{
+  const h=document.createElement("h2");h.textContent=sname+"（"+items.reduce((a,x)=>a+x[1],0)+"点）";box.appendChild(h);
+  items.forEach(([lab,pts])=>{
+   const i=idx++;ans.push(0);parts.push(0);
+   const d=document.createElement("div");d.className="q";d.id="q"+i;
+   d.innerHTML='<div class="lab">'+lab+'（'+pts+'点）</div>';
+   [1,2,3].forEach(v=>{
+    const b=document.createElement("button");b.textContent=v===1?"○":v===2?"×":"△";
+    b.onclick=()=>{ans[i]=v;d.querySelectorAll("button").forEach(x=>x.className="");b.className="on"+v;
+      d.querySelector(".part").style.display=v===3?"":"none";update();};
+    d.appendChild(b);
+   });
+   const p=document.createElement("input");p.className="part";p.type="number";p.min=0;p.max=pts;p.placeholder="部分点";p.style.display="none";
+   p.oninput=()=>{parts[i]=Math.max(0,Math.min(pts,Number(p.value)||0));update();};
+   d.appendChild(p);box.appendChild(d);
+  });
+ });
+ $("setup").classList.add("hidden");$("main").classList.remove("hidden");update();
+ window.scrollTo(0,0);
+};
+function scores(){
+ let idx=0;const ss=[];
+ secs.forEach(([sname,items])=>{let s=0;items.forEach(([lab,pts])=>{const a=ans[idx];s+=a===1?pts:a===3?parts[idx]:0;idx++;});ss.push(s);});
+ return ss;
+}
+function update(){
+ const ss=scores();const total=ss.reduce((a,b)=>a+b,0);
+ const left=ans.filter(a=>a===0).length;
+ $("score").textContent=secs.map((s,i)=>s[0]+" "+ss[i]+"点").join(" / ")+"　合計 "+total+"点"+(left?"　未入力 "+left+"問":"");
+ $("submit").disabled=left>0;
+ $("submit").textContent=left?"未入力が "+left+" 問あります":"送信";
+}
+$("submit").onclick=()=>{
+ const ss=scores();const total=ss.reduce((a,b)=>a+b,0);
+ const code=["SYG1",$("subject").value,$("round").value,$("name").value.trim(),ans.join(""),parts.join(",")].join("|");
+ const body=new URLSearchParams();body.set(ENTRY,code);
+ fetch(FORM_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body.toString()}).catch(()=>{});
+ $("main").classList.add("hidden");
+ $("done").classList.remove("hidden");
+ let tbl="<h2>送信しました</h2><div class='card'>"+$("subject").value+" 第"+$("round").value+"回　"+$("name").value.trim()+"</div><table><tr><th>大問</th><th>得点</th><th>満点</th></tr>";
+ secs.forEach((sec,i)=>{tbl+="<tr><td>"+sec[0]+"</td><td>"+ss[i]+"点</td><td>"+sec[1].reduce((a,x)=>a+x[1],0)+"点</td></tr>";});
+ tbl+="<tr><th>合計</th><th>"+total+"点</th><th>100点</th></tr></table>";
+ tbl+="<button class='big' onclick='location.reload()'>最初に戻る</button>";
+ $("done").innerHTML=tbl;
+ window.scrollTo(0,0);
+};
+</script>
+</body>
+</html>
